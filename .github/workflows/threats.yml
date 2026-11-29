@@ -1,0 +1,14 @@
+name: Threat monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1 * * *"
+
+jobs:
+  security:
+    uses: canonical/rocks-actions/.github/workflows/Security.yaml@4eb948fe7f0b1a41bc743f1a35c74180bc852e6a # v1.4.2
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read
