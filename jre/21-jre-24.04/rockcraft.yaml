@@ -69,6 +69,8 @@ description: |
     provider.
   - jdk.net -  the JDK-specific Networking API.
   - jdk.nio.mapmode - the JDK-specific file mapping modes.
+  - jdk.random - implementation of java.util.random.RandomGenerator
+    algorithms.
   - jdk.sctp - the JDK-specific API for SCTP.
   - jdk.security.auth - the implementations of the
     javax.security.auth.* interfaces and various authentication
@@ -160,6 +162,7 @@ parts:
       jdk.naming.rmi,\
       jdk.net,\
       jdk.nio.mapmode,\
+      jdk.random,\
       jdk.sctp,\
       jdk.security.auth,\
       jdk.security.jgss,\
@@ -170,8 +173,8 @@ parts:
 
       cd ${CRAFT_PART_INSTALL}
       mkdir -p usr/bin
-      for tool in `ls ${CRAFT_PART_INSTALL}/${JAVA_HOME}/bin`; do
-        ln -s --relative ${JAVA_HOME}/bin/${tool} usr/bin/
+      for tool in java jfr jrunscript jwebserver keytool rmiregistry; do
+        ln -sf --relative ${JAVA_HOME}/bin/${tool} usr/bin/
       done
 
       # Remove the jlink image cacerts, it contains openjdk embedded certificates
