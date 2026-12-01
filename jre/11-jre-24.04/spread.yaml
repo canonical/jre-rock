@@ -29,16 +29,22 @@ suites:
       # Load the rock into docker
       rockcraft.skopeo --insecure-policy copy "oci-archive:$CRAFT_ARTIFACT" docker-daemon:${ROCK}
       PROJECT_ROOT="$(dirname $CRAFT_ARTIFACT)"
-      docker build \
-        -t ${MAVEN_IMAGE} \
-        --build-arg ARCH=${ARCH} \
-        --build-arg UID=$(id -u ${USER}) \
-        --build-arg GID=$(id -g ${USER}) \
-        --build-arg BASE_IMAGE=${ROCK} \
-        -f ${PROJECT_ROOT}/containers/maven/Dockerfile.${RELEASE} \
-        ${PROJECT_ROOT}/containers/maven
+      mkdir -p release
+      chisel cut --release=ubuntu-$RELEASE --root=release dash_bins \
+        coreutils_chmod coreutils_uname coreutils_dirname
+      mkdir -p release/etc
+      mkdir -p release/usr/share/
+      cp -av /etc/maven release/etc/
+      cp -av /usr/share/maven release/usr/share/
+      cp -av /usr/share/java release/usr/share/
+
+      docker build --build-arg ARCH=${ARCH} \
+        --build-arg BASE_IMAGE=${ROCK} -t ${MAVEN_IMAGE} \
+        release \
+        -f "${PROJECT_ROOT}/containers/Dockerfile.$RELEASE"
 
     restore: |
+      rm -rf release
       docker image rm --force ${ROCK}
       docker image rm --force ${MAVEN_IMAGE}
 
