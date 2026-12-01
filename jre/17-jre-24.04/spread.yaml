@@ -30,7 +30,7 @@ suites:
       PROJECT_ROOT="$(dirname $CRAFT_ARTIFACT)"
       mkdir -p release
       chisel cut --release=ubuntu-$RELEASE --root=release dash_bins \
-        coreutils_chmod coreutils_uname coreutils_dirname
+        coreutils_chmod coreutils_system-context coreutils_dirname
       mkdir -p release/etc
       mkdir -p release/usr/share/
       cp -av /etc/maven release/etc/
