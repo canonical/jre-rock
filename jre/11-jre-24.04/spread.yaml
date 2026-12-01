@@ -20,6 +20,7 @@ suites:
 
       # For 'rockcraft.skopeo'
       sudo snap install --classic rockcraft
+      sudo snap install --classic chisel
       sudo apt-get update
       sudo apt-get install -y openjdk-11-jdk maven curl retry
       # Wait for docker daemon to come online
