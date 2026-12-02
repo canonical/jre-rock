@@ -114,10 +114,7 @@ parts:
     stage-packages:
       - ca-certificates_data-with-certs
     prime:
-      - -usr/share/ca-certificates
-    override-build: |
-      craftctl default
-      echo "" >> "${CRAFT_PART_INSTALL}/etc/ca-certificates.conf"
+      - -*
 
   runtime:
     plugin: nil
