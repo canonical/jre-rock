@@ -30,7 +30,7 @@ prepare: |
   </settings>
   EOF
   (cd ${PROJECT} && git checkout ${TAG} && \
-    mvn -s settings.xml -Dmaven.repo.local="${M2_CACHE}" compile process-test-resources test-compile)
+    JAVA_HOME=/usr/lib/jvm/java-25-openjdk-$ARCH/ mvn -s settings.xml -Dmaven.repo.local="${M2_CACHE}" compile process-test-resources test-compile)
 
 execute: |
   if [ "$ARCH" != "amd64" ]; then
