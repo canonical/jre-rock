@@ -14,6 +14,7 @@ suites:
       ROCK: jre:latest
       VERSION: 25.0
       ARCH: $(dpkg --print-architecture)
+      RELEASE: 26.04
     summary: General integration tests
 
     prepare: |
@@ -21,7 +22,7 @@ suites:
 
       # For 'rockcraft.skopeo'
       sudo snap install --classic rockcraft
-
+      sudo snap install --classic chisel
       # Wait for docker daemon to come online
       sudo apt-get install --yes retry
       retry --times=10 --delay 2 -- docker version
@@ -31,16 +32,26 @@ suites:
       sudo rockcraft.skopeo --insecure-policy copy "oci-archive:$CRAFT_ARTIFACT" docker-daemon:$ROCK
       sudo apt-get install --yes openjdk-25-jdk-headless maven
       PROJECT_ROOT="$(dirname $CRAFT_ARTIFACT)"
+      mkdir -p release
+      chisel cut --release=ubuntu-$RELEASE --root=release dash_bins \
+        coreutils_chmod coreutils_uname coreutils_dirname
+      mkdir -p release/etc
+      mkdir -p release/usr/share/
+      cp -av /etc/maven release/etc/
+      cp -av /usr/share/maven release/usr/share/
+      cp -av /usr/share/java release/usr/share/
+
       docker build --build-arg ARCH=${ARCH} \
         --build-arg BASE_IMAGE=${ROCK} -t ${MAVEN_IMAGE} \
-        ${PROJECT_ROOT}/containers \
-        -f ${PROJECT_ROOT}/containers/Dockerfile.26.04
+        release \
+        -f "${PROJECT_ROOT}/containers/Dockerfile.$RELEASE"
 
 
     restore: |
+      rm -rf release
       docker image rm --force ${ROCK}
-
       docker image rm --force ${MAVEN_IMAGE}
+      sudo apt-get remove --yes openjdk-25-jdk-headless maven
 
 exclude:
   - .git
