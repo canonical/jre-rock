@@ -1,6 +1,49 @@
-summary: build and run spring petclinic tests
+summary: Build spring-petclinic and run self-tests
+
+environment:
+  M2_CACHE: /tmp/.m2
+  PROJECT: spring-petclinic
+  TAG: spring-boot-2.7.3
+  PETCLINIC_REPO: https://github.com/vpa1977/${PROJECT}
+
+prepare: |
+  git clone --branch ${TAG} ${PETCLINIC_REPO}
+  cat << 'EOF' > ${PROJECT}/settings.xml
+  <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0
+                              https://maven.apache.org/xsd/settings-1.2.0.xsd">
+
+  <mirrors>
+      <!-- Mirror official Maven Central traffic through Aliyun -->
+      <mirror>
+      <id>aliyun-central</id>
+      <name>Aliyun Central Mirror</name>
+      <url>https://maven.aliyun.com/repository/central</url>
+      <mirrorOf>central</mirrorOf>
+      </mirror>
+  </mirrors>
+  </settings>
+  EOF
+  (cd ${PROJECT} && git checkout ${TAG} && \
+    mvn -s settings.xml \
+    -Dcheckstyle.skip=true \
+    -Dmaven.repo.local="${M2_CACHE}" compile process-test-resources test-compile)
 
 execute: |
-  export M2_CACHE=${3:-"$(pwd)/.m2"}
-  mkdir -p ${M2_CACHE}
-  ./runtest
+  DOCKER_OPTS="--rm \
+    -u $(id -u ${USER}):$(id -g ${USER}) \
+    -v ${M2_CACHE}:${M2_CACHE} \
+    -v $(pwd):$(pwd) \
+    -w $(pwd)/${PROJECT}"
+  docker run \
+    ${DOCKER_OPTS} \
+    ${MAVEN_IMAGE} \
+      -s settings.xml \
+      -Dcheckstyle.skip=true \
+      -Dmaven.repo.local="${M2_CACHE}" \
+      -Duser.home=$(pwd) \
+      surefire:test
+
+restore: |
+  rm -rf spring-petclinic

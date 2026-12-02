@@ -1,0 +1,9 @@
+ARG BASE_IMAGE=ubuntu/jre:latest
+ARG ARCH=amd64
+FROM $BASE_IMAGE
+ARG ARCH
+ADD . /
+
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-$ARCH
+
+ENTRYPOINT [ "/usr/share/maven/bin/mvn" ]
