@@ -45,6 +45,7 @@ suites:
       rm -rf release
       docker image rm --force ${ROCK}
       docker image rm --force ${MAVEN_IMAGE}
+      sudo apt-get remove --yes openjdk-17-jdk-headless maven
 
 
 exclude:
