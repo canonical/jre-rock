@@ -47,6 +47,7 @@ execute: |
     ${MAVEN_IMAGE} \
       -X -e -Dmaven.repo.local="${M2_CACHE}" \
       -Duser.home=$(pwd) \
+      -s settings.xml \
       surefire:test
 
 restore: |
