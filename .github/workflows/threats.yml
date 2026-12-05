@@ -7,7 +7,7 @@ on:
 
 jobs:
   security:
-    uses: canonical/rocks-actions/.github/workflows/Security.yaml@4eb948fe7f0b1a41bc743f1a35c74180bc852e6a # v1.4.2
+    uses: canonical/rocks-actions/.github/workflows/Security.yaml@7696c57813d853d26ca98c9687ced97faf87feab # v1.4.2
     secrets: inherit
     permissions:
       contents: read
